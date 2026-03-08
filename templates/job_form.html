@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Job | AI Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .dashboard-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: rgba(10, 10, 26, 0.95); border-right: 1px solid rgba(0, 255, 245, 0.1); padding: 30px 20px; position: fixed; height: 100vh; }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; padding: 0 10px; }
+        .sidebar-logo-icon { width: 45px; height: 45px; background: conic-gradient(from 0deg, #00fff5, #ff00ff, #ffff00, #39ff14, #00fff5); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; animation: spin 6s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .sidebar-logo h2 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+        .nav-menu { list-style: none; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: rgba(255, 255, 255, 0.7); text-decoration: none; border-radius: 12px; transition: all 0.3s ease; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { background: rgba(0, 255, 245, 0.1); color: #00fff5; }
+        .nav-link-icon { font-size: 1.2rem; }
+        .main-content { flex: 1; margin-left: 260px; padding: 30px; max-width: 800px; }
+        .page-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 30px; }
+        .form-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: rgba(255, 255, 255, 0.8); font-weight: 600; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 14px 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: #fff; font-size: 1rem; font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #00fff5; box-shadow: 0 0 20px rgba(0, 255, 245, 0.2); }
+        .form-group textarea { min-height: 150px; resize: vertical; }
+        .form-hint { font-size: 0.85rem; color: rgba(255, 255, 255, 0.5); margin-top: 5px; }
+        .btn-primary { width: 100%; padding: 16px; background: linear-gradient(90deg, #00fff5, #39ff14); border: none; border-radius: 12px; color: #0a0a1a; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0, 255, 245, 0.4); }
+        .error-msg { background: rgba(255, 0, 100, 0.2); border: 1px solid rgba(255, 0, 100, 0.5); color: #ff6488; padding: 12px; border-radius: 10px; margin-bottom: 20px; display: none; }
+    </style>
+</head>
+<body style="background: #0a0a1a !important; margin: 0;">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">✨</div>
+                <h2>AI Resume</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/dashboard" class="nav-link"><span class="nav-link-icon">📊</span>Dashboard</a></li>
+                <li class="nav-item"><a href="/jobs" class="nav-link active"><span class="nav-link-icon">💼</span>Jobs</a></li>
+                <li class="nav-item"><a href="/resumes" class="nav-link"><span class="nav-link-icon">📄</span>My Resumes</a></li>
+                <li class="nav-item"><a href="/chatbot" class="nav-link"><span class="nav-link-icon">💬</span>AI Chatbot</a></li>
+            </ul>
+        </aside>
+        
+        <main class="main-content">
+            <h1 class="page-title">Post a New Job</h1>
+            
+            <div class="form-card">
+                <div class="error-msg" id="errorMsg"></div>
+                
+                <form id="jobForm">
+                    <div class="form-group">
+                        <label for="title">Job Title *</label>
+                        <input type="text" id="title" name="title" required placeholder="e.g., Senior Python Developer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="company">Company Name *</label>
+                        <input type="text" id="company" name="company" required placeholder="e.g., Tech Solutions Inc.">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Job Description *</label>
+                        <textarea id="description" name="description" required placeholder="Describe the role, responsibilities, and requirements..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="required_skills">Required Skills *</label>
+                        <input type="text" id="required_skills" name="required_skills" required placeholder="e.g., Python, SQL, Machine Learning, Docker">
+                        <p class="form-hint">Separate skills with commas</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" placeholder="e.g., Remote, New York, USA">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="salary_range">Salary Range</label>
+                        <input type="text" id="salary_range" name="salary_range" placeholder="e.g., $80,000 - $120,000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="job_type">Job Type</label>
+                        <select id="job_type" name="job_type">
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Internship">Internship</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Post Job</button>
+                </form>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+        
+        document.getElementById('jobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('title').value,
+                company: document.getElementById('company').value,
+                description: document.getElementById('description').value,
+                required_skills: document.getElementById('required_skills').value,
+                location: document.getElementById('location').value,
+                salary_range: document.getElementById('salary_range').value,
+                job_type: document.getElementById('job_type').value
+            };
+            
+            try {
+                const response = await fetch('/jobs/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    alert('Job posted successfully!');
+                    window.location.href = '/jobs';
+                } else {
+                    const data = await response.json();
+                    document.getElementById('errorMsg').textContent = data.detail || 'Error posting job';
+                    document.getElementById('errorMsg').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('errorMsg').textContent = 'An error occurred. Please try again.';
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
+

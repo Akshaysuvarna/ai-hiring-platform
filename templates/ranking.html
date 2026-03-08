@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Ranking | AI Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .dashboard-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: rgba(10, 10, 26, 0.95); border-right: 1px solid rgba(0, 255, 245, 0.1); padding: 30px 20px; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; padding: 0 10px; }
+        .sidebar-logo-icon { width: 45px; height: 45px; background: conic-gradient(from 0deg, #00fff5, #ff00ff, #ffff00, #39ff14, #00fff5); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; animation: spin 6s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .sidebar-logo h2 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+        .nav-menu { list-style: none; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: rgba(255, 255, 255, 0.7); text-decoration: none; border-radius: 12px; transition: all 0.3s ease; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { background: rgba(0, 255, 245, 0.1); color: #00fff5; }
+        .nav-link-icon { font-size: 1.2rem; }
+        .main-content { flex: 1; margin-left: 260px; padding: 30px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title { font-size: 1.8rem; font-weight: 700; }
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-box { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 20px; text-align: center; }
+        .stat-val { font-size: 2rem; font-weight: 900; }
+        .stat-val.high { color: #39ff14; }
+        .stat-val.avg { color: #00fff5; }
+        .stat-val.low { color: #ff6488; }
+        .stat-lbl { color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; }
+        .ranking-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 25px; margin-bottom: 15px; display: flex; align-items: center; gap: 20px; transition: all 0.3s ease; }
+        .ranking-card:hover { border-color: rgba(0, 255, 245, 0.3); transform: translateX(5px); }
+        .rank-badge { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.3rem; }
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #0a0a1a; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #0a0a1a; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #a0522d); color: #fff; }
+        .rank-other { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.5); }
+        .candidate-info { flex: 1; }
+        .candidate-name { font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+        .candidate-file { color: rgba(255, 255, 255, 0.5); font-size: 0.9rem; }
+        .match-info { text-align: right; }
+        .match-score { font-size: 1.8rem; font-weight: 900; }
+        .match-score.high { color: #39ff14; }
+        .match-score.med { color: #ffff00; }
+        .match-score.low { color: #ff6488; }
+        .match-label { color: rgba(255, 255, 255, 0.5); font-size: 0.8rem; }
+    </style>
+</head>
+<body style="background: #0a0a1a !important; margin: 0;">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><div class="sidebar-logo-icon">✨</div><h2>AI Resume</h2></div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/dashboard" class="nav-link"><span class="nav-link-icon">📊</span>Dashboard</a></li>
+                <li class="nav-item"><a href="/jobs" class="nav-link"><span class="nav-link-icon">💼</span>Jobs</a></li>
+                <li class="nav-item"><a href="/resumes" class="nav-link"><span class="nav-link-icon">📄</span>My Resumes</a></li>
+                <li class="nav-item"><a href="/chatbot" class="nav-link"><span class="nav-link-icon">💬</span>AI Chatbot</a></li>
+            </ul>
+        </aside>
+        <main class="main-content">
+            <a href="/jobs" style="color: rgba(255,255,255,0.6); text-decoration: none; margin-bottom: 20px; display: inline-block;">← Back to Jobs</a>
+            <h1 class="page-title">Candidate Rankings</h1>
+            <div class="stats-row" id="statsRow">
+                <div class="stat-box"><div class="stat-val" id="totalCount">-</div><div class="stat-lbl">Total Candidates</div></div>
+                <div class="stat-box"><div class="stat-val avg" id="avgScore">-</div><div class="stat-lbl">Average Score</div></div>
+                <div class="stat-box"><div class="stat-val high" id="topScore">-</div><div class="stat-lbl">Top Score</div></div>
+                <div class="stat-box"><div class="stat-val" id="lowScore">-</div><div class="stat-lbl">Lowest Score</div></div>
+            </div>
+            <div id="rankingList"><div style="text-align: center; padding: 60px; color: rgba(255,255,255,0.5);">Loading rankings...</div></div>
+        </main>
+    </div>
+    <script>
+        const token = localStorage.getItem('token');
+        const jobId = window.location.pathname.split('/').pop();
+        if (!token) window.location.href = '/login';
+        
+        async function loadRanking() {
+            const response = await fetch(`/ranking/job/${jobId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await response.json();
+            
+            document.getElementById('totalCount').textContent = data.total_resumes;
+            document.getElementById('avgScore').textContent = data.ranked_resumes.length ? (data.ranked_resumes.reduce((a,b) => a + b.match_score, 0) / data.ranked_resumes.length).toFixed(0) + '%' : '0%';
+            document.getElementById('topScore').textContent = data.ranked_resumes.length ? Math.round(data.ranked_resumes[0].match_score) + '%' : '0%';
+            document.getElementById('lowScore').textContent = data.ranked_resumes.length ? Math.round(data.ranked_resumes[data.ranked_resumes.length-1].match_score) + '%' : '0%';
+            
+            const list = document.getElementById('rankingList');
+            if (!data.ranked_resumes.length) { list.innerHTML = '<div style="text-align: center; padding: 60px; color: rgba(255,255,255,0.5);">No candidates yet</div>'; return; }
+            
+            list.innerHTML = data.ranked_resumes.map(r => {
+                let rankClass = r.rank === 1 ? 'rank-1' : r.rank === 2 ? 'rank-2' : r.rank === 3 ? 'rank-3' : 'rank-other';
+                let scoreClass = r.match_score >= 70 ? 'high' : r.match_score >= 40 ? 'med' : 'low';
+                return `<div class="ranking-card"><div class="rank-badge ${rankClass}">#${r.rank}</div><div class="candidate-info"><div class="candidate-name">${r.candidate_name}</div><div class="candidate-file">${r.filename}</div></div><div class="match-info"><div class="match-score ${scoreClass}">${r.match_score}%</div><div class="match-label">Match Score</div></div></div>`;
+            }).join('');
+        }
+        loadRanking();
+    </script>
+</body>
+</html>

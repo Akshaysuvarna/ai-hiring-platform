@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobs | AI Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .dashboard-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: rgba(10, 10, 26, 0.95); border-right: 1px solid rgba(0, 255, 245, 0.1); padding: 30px 20px; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; padding: 0 10px; }
+        .sidebar-logo-icon { width: 45px; height: 45px; background: conic-gradient(from 0deg, #00fff5, #ff00ff, #ffff00, #39ff14, #00fff5); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; animation: spin 6s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .sidebar-logo h2 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+        .nav-menu { list-style: none; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: rgba(255, 255, 255, 0.7); text-decoration: none; border-radius: 12px; transition: all 0.3s ease; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { background: rgba(0, 255, 245, 0.1); color: #00fff5; }
+        .nav-link-icon { font-size: 1.2rem; }
+        .main-content { flex: 1; margin-left: 260px; padding: 30px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title { font-size: 1.8rem; font-weight: 700; }
+        .btn-primary { padding: 12px 25px; background: linear-gradient(90deg, #00fff5, #39ff14); border: none; border-radius: 12px; color: #0a0a1a; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: all 0.3s ease; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0, 255, 245, 0.4); }
+        .search-box { display: flex; gap: 15px; margin-bottom: 30px; }
+        .search-input { flex: 1; padding: 14px 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: #fff; font-size: 1rem; }
+        .search-input:focus { outline: none; border-color: #00fff5; }
+        .jobs-grid { display: grid; gap: 20px; }
+        .job-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 25px; transition: all 0.3s ease; }
+        .job-card:hover { border-color: rgba(0, 255, 245, 0.3); transform: translateY(-3px); }
+        .job-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .job-title { font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+        .job-company { color: rgba(255, 255, 255, 0.6); font-size: 0.95rem; }
+        .job-badge { padding: 6px 14px; background: rgba(0, 255, 245, 0.2); color: #00fff5; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .job-description { color: rgba(255, 255, 255, 0.7); font-size: 0.95rem; margin-bottom: 15px; line-height: 1.6; }
+        .job-skills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+        .skill-tag { padding: 6px 12px; background: rgba(255, 255, 255, 0.1); border-radius: 15px; font-size: 0.8rem; }
+        .job-meta { display: flex; gap: 20px; color: rgba(255, 255, 255, 0.5); font-size: 0.85rem; margin-bottom: 20px; }
+        .job-actions { display: flex; gap: 12px; }
+        .btn-view { padding: 10px 20px; background: linear-gradient(90deg, #00fff5, #39ff14); border: none; border-radius: 10px; color: #0a0a1a; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.3s ease; }
+        .btn-apply { padding: 10px 20px; background: rgba(255, 0, 255, 0.2); border: 1px solid rgba(255, 0, 255, 0.5); border-radius: 10px; color: #ff00ff; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.3s ease; }
+        .btn-apply:hover { background: rgba(255, 0, 255, 0.3); }
+        .empty-state { text-align: center; padding: 60px 20px; color: rgba(255, 255, 255, 0.5); }
+        .empty-icon { font-size: 4rem; margin-bottom: 20px; }
+    </style>
+</head>
+<body style="background: #0a0a1a !important; margin: 0;">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">✨</div>
+                <h2>AI Resume</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/dashboard" class="nav-link"><span class="nav-link-icon">📊</span>Dashboard</a></li>
+                <li class="nav-item"><a href="/jobs" class="nav-link active"><span class="nav-link-icon">💼</span>Jobs</a></li>
+                <li class="nav-item"><a href="/resumes" class="nav-link"><span class="nav-link-icon">📄</span>My Resumes</a></li>
+                <li class="nav-item"><a href="/chatbot" class="nav-link"><span class="nav-link-icon">💬</span>AI Chatbot</a></li>
+            </ul>
+        </aside>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Browse Jobs</h1>
+                <a href="/jobs/new" class="btn-primary">➕ Post Job</a>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search jobs by title, company, or skills...">
+            </div>
+            
+            <div class="jobs-grid" id="jobsGrid">
+                <div class="empty-state">
+                    <div class="empty-icon">💼</div>
+                    <p>Loading jobs...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+        
+        async function loadJobs() {
+            try {
+                const response = await fetch('/jobs/');
+                const jobs = await response.json();
+                displayJobs(jobs);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        function displayJobs(jobs) {
+            const grid = document.getElementById('jobsGrid');
+            if (jobs.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">💼</div>
+                        <p>No jobs found. Be the first to post a job!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = jobs.map(job => `
+                <div class="job-card">
+                    <div class="job-header">
+                        <div>
+                            <h3 class="job-title">${job.title}</h3>
+                            <p class="job-company">${job.company}</p>
+                        </div>
+                        <span class="job-badge">${job.job_type || 'Full-time'}</span>
+                    </div>
+                    <p class="job-description">${job.description.substring(0, 150)}...</p>
+                    <div class="job-skills">
+                        ${job.required_skills.split(',').map(s => `<span class="skill-tag">${s.trim()}</span>`).join('')}
+                    </div>
+                    <div class="job-meta">
+                        <span>📍 ${job.location || 'Remote'}</span>
+                        <span>💰 ${job.salary_range || 'Competitive'}</span>
+                    </div>
+                    <div class="job-actions">
+                        <a href="/jobs/page/${job.id}" class="btn-view">View Details</a>
+                        <button class="btn-apply" onclick="applyToJob(${job.id})">Apply Now</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        document.getElementById('searchInput').addEventListener('input', async (e) => {
+            const search = e.target.value;
+            const response = await fetch(`/jobs/?search=${encodeURIComponent(search)}`);
+            const jobs = await response.json();
+            displayJobs(jobs);
+        });
+        
+        async function applyToJob(jobId) {
+            if (!token) {
+                alert('Please login to apply');
+                window.location.href = '/login';
+                return;
+            }
+            window.location.href = `/jobs/page/${jobId}`;
+        }
+        
+        loadJobs();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Resumes | AI Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .dashboard-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: rgba(10, 10, 26, 0.95); border-right: 1px solid rgba(0, 255, 245, 0.1); padding: 30px 20px; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; padding: 0 10px; }
+        .sidebar-logo-icon { width: 45px; height: 45px; background: conic-gradient(from 0deg, #00fff5, #ff00ff, #ffff00, #39ff14, #00fff5); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; animation: spin 6s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .sidebar-logo h2 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+        .nav-menu { list-style: none; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: rgba(255, 255, 255, 0.7); text-decoration: none; border-radius: 12px; transition: all 0.3s ease; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { background: rgba(0, 255, 245, 0.1); color: #00fff5; }
+        .nav-link-icon { font-size: 1.2rem; }
+        .main-content { flex: 1; margin-left: 260px; padding: 30px; }
+        .page-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 30px; }
+        .resumes-table { width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; overflow: hidden; }
+        .table-header { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; padding: 20px 25px; background: rgba(0, 255, 245, 0.1); font-weight: 700; color: #00fff5; }
+        .table-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; padding: 18px 25px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); align-items: center; transition: all 0.3s ease; }
+        .table-row:hover { background: rgba(0, 255, 245, 0.05); }
+        .resume-name { color: #fff; font-weight: 600; }
+        .score-high { color: #39ff14; }
+        .score-medium { color: #ffff00; }
+        .score-low { color: #ff6488; }
+        .resume-rank { background: linear-gradient(135deg, #00fff5, #39ff14); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; font-size: 1.2rem; }
+        .resume-date { color: rgba(255, 255, 255, 0.5); font-size: 0.9rem; }
+        .empty-state { text-align: center; padding: 60px 20px; color: rgba(255, 255, 255, 0.5); }
+    </style>
+</head>
+<body style="background: #0a0a1a !important; margin: 0;">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><div class="sidebar-logo-icon">✨</div><h2>AI Resume</h2></div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="/dashboard" class="nav-link"><span class="nav-link-icon">📊</span>Dashboard</a></li>
+                <li class="nav-item"><a href="/jobs" class="nav-link"><span class="nav-link-icon">💼</span>Jobs</a></li>
+                <li class="nav-item"><a href="/resumes" class="nav-link active"><span class="nav-link-icon">📄</span>My Resumes</a></li>
+                <li class="nav-item"><a href="/chatbot" class="nav-link"><span class="nav-link-icon">💬</span>AI Chatbot</a></li>
+            </ul>
+        </aside>
+        <main class="main-content">
+            <h1 class="page-title">My Applications</h1>
+            <div class="resumes-table">
+                <div class="table-header"><span>Resume</span><span>Skills</span><span>Match Score</span><span>Rank</span><span>Date</span></div>
+                <div id="resumesList"><div class="empty-state">Loading...</div></div>
+            </div>
+        </main>
+    </div>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+        async function loadResumes() {
+            const response = await fetch('/resumes/my-resumes', { headers: { 'Authorization': `Bearer ${token}` } });
+            const resumes = await response.json();
+            const list = document.getElementById('resumesList');
+            if (!resumes.length) { list.innerHTML = '<div class="empty-state">No applications yet</div>'; return; }
+            list.innerHTML = resumes.map(r => {
+                let c = r.match_score >= 70 ? 'score-high' : r.match_score >= 40 ? 'score-medium' : 'score-low';
+                return `<div class="table-row"><span class="resume-name">${r.filename}</span><span>${r.extracted_skills || 'N/A'}</span><span class="${c}">${Math.round(r.match_score)}%</span><span class="resume-rank">#${r.rank || '-'}</span><span class="resume-date">${new Date(r.uploaded_at).toLocaleDateString()}</span></div>`;
+            }).join('');
+        }
+        loadResumes();
+    </script>
+</body>
+</html>

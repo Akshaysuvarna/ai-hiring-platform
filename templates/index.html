@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Analyzer | Colorful Future</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body style="background: #0a0a1a !important; margin: 0; padding: 0;">
+    <!-- Colorful Animated Background -->
+    <div class="background" style="background: #0a0a1a !important;">
+        <div class="bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+        <div class="stars" id="stars"></div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo">
+                    <div class="logo-inner">✨</div>
+                </div>
+            </div>
+            <h1 class="title">
+                <span>AI Resume Analyzer</span>
+            </h1>
+            <p class="subtitle">Upload your resume for instant AI-powered skill matching</p>
+            
+
+                <a href="/login" class="nav-btn login-btn">🔐 Login</a>
+                <a href="/register" class="nav-btn register-btn">🚀 Register</a>
+                <a href="/dashboard" class="nav-btn dashboard-btn">📊 Dashboard</a>
+                <a href="/jobs" class="nav-btn jobs-btn">💼 Browse Jobs</a>
+                <a href="/chatbot" class="nav-btn chatbot-btn">💬 AI Chatbot</a>
+            </div>
+        </header>
+        
+        <!-- Features -->
+        <div class="features">
+            <div class="feature">
+                <span class="feature-icon">🔮</span>
+                <span>Smart AI</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">⚡</span>
+                <span>Lightning Fast</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">🎯</span>
+                <span>Accurate</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">📊</span>
+                <span>Detailed Analysis</span>
+            </div>
+        </div>
+        
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="drop-area" id="dropArea">
+                <input type="file" name="file" id="fileInput" accept=".pdf" required>
+                <div class="drop-content">
+                    <div class="upload-icon">📄</div>
+                    <p class="drop-text" id="dropText">Drop your resume here</p>
+                    <p class="drop-subtext">or click to browse PDF files</p>
+                    <div class="file-types">
+                        <span class="file-badge">PDF</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn" form="resumeForm">
+                🚀 Analyze Now
+            </button>
+            
+            <form id="resumeForm" action="/analyze" enctype="multipart/form-data" method="post" style="display: none;">
+                <input type="file" name="file" id="hiddenFile" accept=".pdf" required>
+            </form>
+        </div>
+        
+        <!-- Results Section -->
+        {% if score %}
+        <div class="results">
+            <div class="score-section">
+                <div class="score-circle">
+                    <div class="score-value">
+                        <span class="score-number">{{ "%.0f"|format(score) }}</span>
+                        <span class="score-percent">%</span>
+                    </div>
+                </div>
+                <p class="score-label">Match Score</p>
+            </div>
+            
+            <div class="skills-container">
+                <div class="skill-card detected">
+                    <h3>🔧 Detected Skills</h3>
+                    <div class="skill-tags">
+                        {% for skill in resume_skills %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="skill-card matched">
+                    <h3>✅ Matched Skills</h3>
+                    <div class="skill-tags">
+                        {% for skill in matched %}
+                        <span class="skill-tag success">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="skill-card missing">
+                    <h3>❌ Missing Skills</h3>
+                    <div class="skill-tags">
+                        {% for skill in missing %}
+                        <span class="skill-tag warning">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="tech-badges">
+                <span class="tech-badge">⚡ FastAPI</span>
+                <span class="tech-badge">📄 PyPDF2</span>
+                <span class="tech-badge">🤖 AI</span>
+                <span class="tech-badge">🎨 CSS3</span>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // Generate stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 2 + 's';
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            starsContainer.appendChild(star);
+        }
+        
+        // File upload handling
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const dropText = document.getElementById('dropText');
+        let selectedFile = null;
+        
+        // Click to upload
+        dropArea.addEventListener('click', () => fileInput.click());
+        
+        // Drag and drop
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('drag-over');
+        });
+        
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('drag-over');
+        });
+        
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            if (file.type === 'application/pdf') {
+                selectedFile = file;
+                // Update UI
+                dropArea.classList.add('has-file');
+                dropText.textContent = file.name;
+                document.querySelector('.drop-subtext').textContent = '✅ Ready to analyze!';
+                document.querySelector('.drop-subtext').style.color = '#39ff14';
+            } else {
+                alert('Please upload a PDF file!');
+            }
+        }
+        
+        // Submit form using fetch
+        document.querySelector('.submit-btn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            
+            if (!selectedFile) {
+                dropArea.classList.add('drag-over');
+                setTimeout(() => dropArea.classList.remove('drag-over'), 500);
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            const btn = document.querySelector('.submit-btn');
+            btn.textContent = '⏳ Analyzing...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const html = await response.text();
+                document.body.innerHTML = html;
+            } catch (error) {
+                alert('Error: ' + error.message);
+                btn.textContent = '🚀 Analyze Now';
+                btn.disabled = false;
+            }
+        });
+        
+        // Add animation on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const header = document.querySelector('.header');
+            const features = document.querySelector('.features');
+            const upload = document.querySelector('.upload-section');
+            
+            header.style.opacity = '0';
+            header.style.transform = 'translateY(-30px)';
+            features.style.opacity = '0';
+            features.style.transform = 'translateY(-30px)';
+            upload.style.opacity = '0';
+            upload.style.transform = 'translateY(-30px)';
+            
+            setTimeout(() => {
+                header.style.transition = 'all 0.8s ease';
+                header.style.opacity = '1';
+                header.style.transform = 'translateY(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                features.style.transition = 'all 0.8s ease';
+                features.style.opacity = '1';
+                features.style.transform = 'translateY(0)';
+            }, 300);
+            
+            setTimeout(() => {
+                upload.style.transition = 'all 0.8s ease';
+                upload.style.opacity = '1';
+                upload.style.transform = 'translateY(0)';
+            }, 500);
+        });
+    </script>
+</body>
+</html>

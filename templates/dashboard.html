@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            background: rgba(10, 10, 26, 0.95);
+            border-right: 1px solid rgba(0, 255, 245, 0.1);
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 0 10px;
+        }
+        .sidebar-logo-icon {
+            width: 45px;
+            height: 45px;
+            background: conic-gradient(from 0deg, #00fff5, #ff00ff, #ffff00, #39ff14, #00fff5);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            animation: spin 6s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .sidebar-logo h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .nav-menu {
+            list-style: none;
+        }
+        .nav-item {
+            margin-bottom: 8px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(0, 255, 245, 0.1);
+            color: #00fff5;
+        }
+        .nav-link-icon {
+            font-size: 1.2rem;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 30px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #00fff5, #ff00ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #0a0a1a;
+        }
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(255, 0, 100, 0.2);
+            border: 1px solid rgba(255, 0, 100, 0.5);
+            color: #ff6488;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .logout-btn:hover {
+            background: rgba(255, 0, 100, 0.3);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 245, 0.3);
+        }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+        .stat-icon.jobs { background: rgba(0, 255, 245, 0.2); }
+        .stat-icon.resumes { background: rgba(255, 0, 255, 0.2); }
+        .stat-icon.matches { background: rgba(57, 255, 20, 0.2); }
+        .stat-icon.pending { background: rgba(255, 107, 53, 0.2); }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .action-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            text-decoration: none;
+            color: #fff;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .action-card:hover {
+            background: rgba(0, 255, 245, 0.1);
+            border-color: #00fff5;
+            transform: translateY(-3px);
+        }
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        .action-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .action-desc {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body style="background: #0a0a1a !important; margin: 0;">
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">✨</div>
+                <h2>AI Resume</h2>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/dashboard" class="nav-link active">
+                        <span class="nav-link-icon">📊</span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/jobs" class="nav-link">
+                        <span class="nav-link-icon">💼</span>
+                        Jobs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/resumes" class="nav-link">
+                        <span class="nav-link-icon">📄</span>
+                        My Resumes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/chatbot" class="nav-link">
+                        <span class="nav-link-icon">💬</span>
+                        AI Chatbot
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1 class="header-title">Dashboard</h1>
+                <div class="header-user">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span id="userName">User</span>
+                    <a href="/login" class="logout-btn" onclick="logout()">Logout</a>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon jobs">💼</div>
+                    <div class="stat-value" id="jobsCount">0</div>
+                    <div class="stat-label">Active Jobs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon resumes">📄</div>
+                    <div class="stat-value" id="resumesCount">0</div>
+                    <div class="stat-label">Total Resumes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon matches">✅</div>
+                    <div class="stat-value" id="matchesCount">0</div>
+                    <div class="stat-label">Best Match</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon pending">⏳</div>
+                    <div class="stat-value" id="pendingCount">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <h2 class="section-title">Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="/jobs" class="action-card">
+                    <div class="action-icon">🔍</div>
+                    <div class="action-title">Browse Jobs</div>
+                    <div class="action-desc">Find your dream job</div>
+                </a>
+                <a href="/jobs/new" class="action-card">
+                    <div class="action-icon">➕</div>
+                    <div class="action-title">Post a Job</div>
+                    <div class="action-desc">Hire talented candidates</div>
+                </a>
+                <a href="/chatbot" class="action-card">
+                    <div class="action-icon">🤖</div>
+                    <div class="action-title">AI Assistant</div>
+                    <div class="action-desc">Get help anytime</div>
+                </a>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Check auth and load data
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/login';
+        }
+        
+        async function loadUserData() {
+            try {
+                const response = await fetch('/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const user = await response.json();
+                    document.getElementById('userName').textContent = user.full_name;
+                    document.getElementById('userAvatar').textContent = user.full_name.charAt(0).toUpperCase();
+                    
+                    // Load stats
+                    loadStats(user.role);
+                } else {
+                    logout();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        async function loadStats(role) {
+            try {
+                if (role === 'employer') {
+                    const response = await fetch('/jobs/my-jobs', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.ok) {
+                        const jobs = await response.json();
+                        document.getElementById('jobsCount').textContent = jobs.length;
+                    }
+                } else {
+                    const response = await fetch('/resumes/my-resumes', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.ok) {
+                        const resumes = await response.json();
+                        document.getElementById('resumesCount').textContent = resumes.length;
+                        
+                        // Calculate best match
+                        if (resumes.length > 0) {
+                            const best = Math.max(...resumes.map(r => r.match_score));
+                            document.getElementById('matchesCount').textContent = Math.round(best) + '%';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+        
+        loadUserData();
+    </script>
+</body>
+</html>
+
